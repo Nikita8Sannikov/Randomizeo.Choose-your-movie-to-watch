@@ -210,15 +210,28 @@ router.get("/me", async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    if (user.isGuest) {
+      createAuthSession(res, user);
+    }
+
     //Mongoose представляет схемы MongoDB. Единственные свойства, которые реализуют объекты Mongoose, это те, которые предоставляются API mongoose. Они не представляют собой реальные объекты JavaScript. Чтобы получить реальный объект JavaScript, нужно вызвать toObject()
     // const {password, ...userWithoutPassword} = user.toObject();
 
     res.status(200).json(user);
   } catch (e) {
+    if (
+      e.name === "TokenExpiredError" ||
+      e.name === "JsonWebTokenError"
+    ) {
+      return res.status(401).json({
+        message: "Invalid or expired token",
+      });
+    }
+  
     console.error("Error in /me:", e);
+  
     res.status(500).json({
-      message: "Smth wrong, try again",
-      error: e.message,
+      message: "Server error",
     });
   }
 });
