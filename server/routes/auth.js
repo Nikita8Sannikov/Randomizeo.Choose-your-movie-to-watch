@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { check, validationResult } from "express-validator";
 import { rateLimit } from "express-rate-limit";
+import { randomUUID, randomBytes } from "node:crypto";
 
 import User from "../models/User.js";
 import finalConfig from "../config/index.js";
@@ -27,15 +28,44 @@ const authRateLimiter = rateLimit({
 });
 
 const createAuthSession = (res, user) => {
+  const isGuest = user.isGuest;
+
+  const maxAge = isGuest ? 90 * 24 * 60 * 60 * 1000 : 60 * 60 * 1000;
+
   const token = jwt.sign({ userId: user.id }, jwtSecret, {
-    expiresIn: "1h",
+    expiresIn: isGuest ? "90d" : "1h",
   });
 
   res.cookie("auth_token", token, {
     ...authCookieOptions,
-    maxAge: 3600000,
+    maxAge,
   });
 };
+
+// /api/auth/guest
+router.post("/guest", authRateLimiter, async (req, res) => {
+  try {
+    const guest = await User.create({
+      name: "Guest",
+      email: `guest-${randomUUID()}@randomizeo.invalid`,
+      password: await bcrypt.hash(randomBytes(32).toString("hex"), 12),
+      isGuest: true,
+    });
+
+    createAuthSession(res, guest);
+
+    res.status(201).json({
+      _id: guest.id,
+      name: guest.name,
+      isGuest: true,
+    });
+  } catch (error) {
+    console.error("Guest creation failed:", error);
+    res.status(500).json({
+      message: "Failed to create guest account",
+    });
+  }
+});
 
 // /api/auth/register
 router.post(
