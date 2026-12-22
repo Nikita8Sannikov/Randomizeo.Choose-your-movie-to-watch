@@ -6,6 +6,7 @@ const initialState = {
     error: null,
     isAuth: false,
     status: "idle",
+    guestError: false,
 }
 
 export const signIn = createAsyncThunk(
@@ -27,6 +28,22 @@ export const signIn = createAsyncThunk(
         return json
     }
 )
+
+export const signInAsGuest = createAsyncThunk(
+  "auth/signInAsGuest",
+  async () => {
+    const response = await fetch(`${SERVER_API_URL}/api/auth/guest`, {
+      method: "POST",
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      throw new Error(`Guest login failed: ${response.status}`);
+    }
+
+    return response.json();
+  }
+);
 
 export const signOut = createAsyncThunk(
     "auth/signOut",
@@ -53,6 +70,7 @@ export const register = createAsyncThunk(
                 "Content-Type": "application/json",
             },
             body: JSON.stringify(data),
+            credentials: "include",
         })
         if (!response.ok) {
             throw new Error(`Ошибка: ${response.status}`);
@@ -106,6 +124,22 @@ const authSlice = createSlice({
                 state.status = 'failed'
                 state.error = action.error.message || "failed"
             })
+            .addCase(signInAsGuest.pending, (state) => {
+                state.status = "loading";
+                state.error = null;
+                state.guestError = false;
+              })
+              .addCase(signInAsGuest.fulfilled, (state, action) => {
+                state.user = action.payload;
+                state.isAuth = true;
+                state.status = "succeeded";
+                state.guestError = false;
+              })
+              .addCase(signInAsGuest.rejected, (state, action) => {
+                state.status = "failed";
+                state.error = action.error.message;
+                state.guestError = true;
+              })
             .addCase(signOut.fulfilled, (state) => {
                 state.user = null
                 state.isAuth = false

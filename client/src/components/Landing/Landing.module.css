@@ -1,0 +1,133 @@
+
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.card {
+  width: 100%;
+  max-width: 430px;
+  padding: 28px 30px 36px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 24px;
+  background: rgba(45, 42, 53, 0.35);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  text-align: center;
+  color: white;
+}
+
+.language {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 28px;
+}
+
+.logo {
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.brand {
+  font-size: 36px;
+  font-weight: 800;
+  margin-bottom: 24px;
+  letter-spacing: -1px;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.description {
+  font-size: 15px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 32px;
+}
+
+.tryButton {
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  padding: 18px 20px;
+  background: linear-gradient(120deg, #a55ce5, #c45ef1);
+  color: white;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-shadow: 0 8px 30px rgba(196, 94, 241, 0.2);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.tryButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 36px rgba(196, 94, 241, 0.35);
+}
+
+.tryButton:active {
+  transform: translateY(0);
+}
+
+.tryButton:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+
+.hint {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.signIn {
+  margin-top: 36px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.signIn a {
+  color: #d58afa;
+  text-decoration: none;
+}
+
+.signIn a:hover {
+  text-decoration: underline;
+}
+
+.error {
+  color: #ff9a9a;
+  font-size: 13px;
+  margin-top: 16px;
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 24px 20px 30px;
+  }
+
+  .brand {
+    font-size: 30px;
+  }
+
+  .title {
+    font-size: 19px;
+  }
+
+  .tryButton {
+    font-size: 17px;
+  }
+}

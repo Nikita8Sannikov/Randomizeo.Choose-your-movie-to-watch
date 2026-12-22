@@ -94,5 +94,12 @@
   },
   "duration": {
     "hoursMinutes": "{{hours}}h {{minutes}}m"
+  },
+  "landing": {
+  "title": "Can't decide what to watch?",
+  "description": "Build your movie collection and let Randomizeo pick for you.",
+  "try": "Try Randomizeo",
+  "noRegistration": "No sign-up needed",
+  "error": "Could not start guest mode. Please try again."
   }
 }

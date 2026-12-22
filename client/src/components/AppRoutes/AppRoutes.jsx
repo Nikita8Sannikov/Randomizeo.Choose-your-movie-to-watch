@@ -9,7 +9,9 @@ import { ModalProvider } from "../Modal/ModalContext";
 import LeftUpShadow from "../Gradients/LeftUpShadow";
 import RightUpShadow from "../Gradients/RightUpShadow";
 import DownShadow from "../Gradients/DownShadow";
+import Landing from "../Landing/Landing";
 import LoginForm from "../Auth/LoginForm/LoginForm";
+import Disclaimer from "../Disclaimer/Disclaimer";
 import Header from "../Header/Header";
 import Modal from "../Modal/Modal";
 import Spinner from "../Spinner/Spinner";
@@ -17,31 +19,35 @@ import MoviesSection from "../MovieSection/MoviesSection";
 import WatchedSection from "../WatchedSection/WathcedSection";
 
 import styles from "./AppRoutes.module.css";
-import Disclaimer from "../Disclaimer/Disclaimer";
 
 // const MoviesSection = lazy(() => import("../MovieSection/MoviesSection"));
 // const WatchedSection = lazy(() => import("../WatchedSection/WathcedSection"));
 
 const UserNotAuthRouter = () => (
       <>
-        <Disclaimer/>
-        <LeftUpShadow />
+        {/* <Disclaimer/> */}
+        {/* <LeftUpShadow />
         <RightUpShadow />
-        <DownShadow />
+        <DownShadow /> */}
           <Routes>
+            <Route path="/" element={<Landing />} />
+
             <Route
               path="/auth"
               element={
+              <>
+                <Disclaimer />
                 <div className="appContainer">
                   <LoginForm/>
                 </div>
+              </>  
               }
             />
           
             <Route
               path="*"
               element={
-               <Navigate to="/auth"/>
+               <Navigate to="/" replace/>
               }
             />
           </Routes>
