@@ -119,7 +119,7 @@ const authSlice = createSlice({
             .addCase(register.fulfilled, (state, action) => {
                 state.user = action.payload
                 state.status = "succeeded"
-                state.isAuth = false
+                state.isAuth = true
 
             })
             .addCase(register.rejected, (state, action) => {

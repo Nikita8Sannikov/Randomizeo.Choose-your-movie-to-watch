@@ -122,9 +122,9 @@ const LoginForm = () => {
               name: formData.name
             })).unwrap();
 
-            setIsRegistering(false);
-            setFormData({ email: formData.email, password: formData.password, name: "" });
-            setFormErrors({});
+            // setIsRegistering(false);
+            // setFormData({ email: formData.email, password: formData.password, name: "" });
+            // setFormErrors({});
           } catch (error) {
             console.error("Ошибка регистрации:", error);
             setFormErrors({ name: "", email: t("auth.errors.emailTaken"), password: ""});
