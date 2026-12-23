@@ -70,6 +70,19 @@ const Header = () => {
         <Button className={styles.searchIcon} onclick={handleSearchIconClick}>
           <span className="fa-solid fa-magnifying-glass fa-2xl fa-flip  search-icon"></span>
         </Button>
+        <Button
+          className={styles.aboutButton}
+          type="button"
+          onclick={() => navigate("/welcome")}
+        >
+          <span
+            className="fa-solid fa-circle-info"
+            aria-hidden="true"
+          />
+          <span className={styles.visuallyHidden}>
+            {t("landing.about")}
+          </span>
+        </Button>
       <LanguageSwitcher />
       <LogoutSection/>
       </div>

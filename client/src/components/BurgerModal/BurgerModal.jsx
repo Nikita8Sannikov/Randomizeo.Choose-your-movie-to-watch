@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useDispatch } from "react-redux";
+import { signOut } from "../../store/reducers/auth/authSlice";
 
 import  LeftUpShadow  from '../Gradients/LeftUpShadow'
 import  RightUpShadow  from '../Gradients/RightUpShadow'
@@ -11,6 +13,8 @@ import styles from "./BurgerModal.module.css"
 
 const BurgerModal = ({isOpen, onClose}) => {
     const { t } = useTranslation()
+    const dispatch = useDispatch();
+    const isGuest = useSelector((state) => state.auth.user?.isGuest);
     const userName = useSelector((state) => state.auth.user.name)
     const navigate = useNavigate()
 
@@ -67,6 +71,27 @@ if (isOpen) {
             }}>
           {t("landing.about")}
         </li>
+        {isGuest ? (
+          <li
+          className={`${styles.mobileAccountAction} ${styles.guestAccountAction}`}
+            onClick={() => {
+              onClose();
+              navigate("/save");
+            }}
+          >
+            {t("auth.saveAccount")}
+          </li>
+        ) : (
+          <li
+            className={styles.mobileAccountAction}
+            onClick={() => {
+              onClose();
+              dispatch(signOut());
+            }}
+          >
+            {t("header.logout")}
+          </li>
+        )}
     </ul>
 </div>
 

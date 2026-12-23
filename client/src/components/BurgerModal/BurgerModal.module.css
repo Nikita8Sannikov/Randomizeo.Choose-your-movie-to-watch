@@ -75,3 +75,18 @@
     text-decoration: underline;
 }
 
+.mobileAccountAction {
+	display: none;
+  }
+  
+  @media (max-width: 465px) {
+	.mobileAccountAction {
+	  display: list-item;
+	}
+  }
+
+@media (min-width: 466px) and (max-width: 550px) {
+	.guestAccountAction {
+	  display: list-item;
+	}
+  }
