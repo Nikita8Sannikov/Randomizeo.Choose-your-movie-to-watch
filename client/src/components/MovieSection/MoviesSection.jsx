@@ -30,13 +30,24 @@ export default function MoviesSection({
   setSeriesForAdd
 }) {
   const { t } = useTranslation()
+  const location = useLocation()
   const userId = useSelector((state) => state.auth.user?._id);
   const [optionsShow, setOptionsShow] = useState(false)
   const [randomMovie, setRandomMovie] = useState(null)
   const [outputText, setOutputText] = useState("")
+  const [collectionLoad, setCollectionLoad] = useState({
+    key: null,
+    error: false,
+  });
+  
+  const currentKey = `${userId}:${location.pathname}`;
+  const isCollectionLoaded =
+    collectionLoad.key === currentKey && !collectionLoad.error;
+  const isLoadError =
+    collectionLoad.key === currentKey && collectionLoad.error;
+
   const { showDetails, showViewedConfirmation, showSeriesViewedConfirmation, setMovies, setSeries } = useContext(ModalContext)
   const { searchTerm, setSearchTerm } = useContext(MoviesFilterContext)
-  const location = useLocation()
   const navigate = useNavigate()
   const containerRef = useResizeObserver((el) => {
     const y = location.pathname === "/" || location.pathname === "/series" ? 100 : 200
@@ -73,15 +84,43 @@ export default function MoviesSection({
     arrangeCards(y)
   }, [movies, location.pathname])
 
-    useEffect(() => {
-      if (!userId) return; 
-      if (location.pathname === "/") {
-        fetchFilms(userId, getMoviesFromApi, setMoviesForAdd);
-      } 
-      if (location.pathname === "/series") {
-        fetchFilms(userId, getSeriesFromApi, setSeriesForAdd);
+  useEffect(() => {
+    if (!userId) return;
+
+    let cancelled = false;
+    const key = `${userId}:${location.pathname}`;
+    const isSeries = location.pathname === "/series";
+
+    const loadMovies = async () => {
+      try {
+        const data = await (
+          isSeries
+            ? getSeriesFromApi(userId)
+            : getMoviesFromApi(userId)
+        );
+
+        if (cancelled) return;
+
+        const setCollection = isSeries
+          ? setSeriesForAdd
+          : setMoviesForAdd;
+
+        setCollection([...data].reverse());
+        setCollectionLoad({ key, error: false });
+      } catch (error) {
+        if (cancelled) return;
+
+        console.error("Failed to load collection:", error);
+        setCollectionLoad({ key, error: true });
       }
-    }, [userId, location.pathname])
+    };
+
+    loadMovies();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, location.pathname, setMoviesForAdd, setSeriesForAdd]);
 
   const movieSectionContent = (movie) => (
     <>
@@ -117,23 +156,41 @@ export default function MoviesSection({
             onFocus={handleFocus}
             onMovieAdded={scrollToAddedFilm}
           />
-          <Filter
-            movies={movies}
-            searchFilm={searchTerm}
-            setSearchFilm={setSearchTerm}
-          />
-          {/* {optionsShow && <AddFilmOption addMovie={addMovie} />} */}
-          <ResultSection
-            movies={movies}
-            randomMovie={randomMovie}
-            setRandomMovie={setRandomMovie}
-            outputText={outputText}
-            setOutputText={setOutputText}
-          />
+          {isCollectionLoaded ? (
+            <>
+              <Filter
+                movies={movies}
+                searchFilm={searchTerm}
+                setSearchFilm={setSearchTerm}
+              />
+              {/* {optionsShow && <AddFilmOption addMovie={addMovie} />} */}
+              <ResultSection
+                movies={movies}
+                randomMovie={randomMovie}
+                setRandomMovie={setRandomMovie}
+                outputText={outputText}
+                setOutputText={setOutputText}
+              />
+            </>
+          ) : (
+            <p className={styles.loadMessage}>
+              {isLoadError
+                ? t("result.loadError")
+                : t("auth.loading")}
+            </p>
+          )}
         </>
       )}
-      <div className={styles.filmContainer} id="films" ref={containerRef}>
-        {movies.map((movie, index) => (
+      <div
+        className={`${styles.filmContainer} ${!isCollectionLoaded || movies.length === 0
+            ? styles.filmContainerEmpty
+            : ""
+        }`}
+        id="films"
+        ref={containerRef}
+      >
+        {isCollectionLoaded &&
+          movies.map((movie, index) => (
           <Card
             key={movie._id ? movie._id.toString() : index}
             movie={movie}
