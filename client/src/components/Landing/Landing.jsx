@@ -11,6 +11,8 @@ const Landing = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const guestError = useSelector((state) => state.auth.guestError);
+  const isAuth = useSelector((state) => state.auth.isAuth);
+  const isGuest = useSelector((state) => state.auth.user?.isGuest);
 
   const handleGuestLogin = () => {
     dispatch(signInAsGuest());
@@ -30,15 +32,21 @@ const Landing = () => {
 
         <p className={styles.description}>{t("landing.description")}</p>
 
-        <button
-          type="button"
-          className={styles.tryButton}
-          onClick={handleGuestLogin}
-        >
-          {t("landing.try")}
-          <span aria-hidden="true">→</span>
-        </button>
-
+        {isAuth ? (
+            <Link to="/" className={styles.tryButton}>
+                {t(isGuest ? "landing.continueGuest" : "landing.continue")}
+                <span>→</span>
+            </Link>
+            ) : (
+            <button
+            type="button"
+            className={styles.tryButton}
+            onClick={handleGuestLogin}
+            >
+            {t("landing.try")}
+            <span aria-hidden="true">→</span>
+            </button>
+        )}
         <p className={styles.hint}>{t("landing.noRegistration")}</p>
 
         {guestError && (

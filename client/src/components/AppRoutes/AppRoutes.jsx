@@ -1,5 +1,6 @@
 import { useSelector } from "react-redux";
 import { Navigate, Route, Routes } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 // import { lazy, Suspense } from "react";
 
 import { MoviesFilterProvider } from "../Filter/MoviesFilterContext";
@@ -123,6 +124,8 @@ const UserNotAuthRouter = () => (
 const AppRoutes = (props) => {
     const status = useSelector((state) => state.auth.status);
     const isAuth = useSelector((state) => state.auth.isAuth)
+    const isGuest = useSelector((state) => state.auth.user?.isGuest);
+    const { pathname } = useLocation();
 
     return (
       <div className={styles.appWrapper}>
@@ -131,11 +134,14 @@ const AppRoutes = (props) => {
         <DownShadow />
 
         { status === 'loading'
-          ? <Spinner/> 
-          :
-          isAuth 
-          ? <UserAuthRouter{...props}/> 
-          : <UserNotAuthRouter/> }
+          ? ( <Spinner/> 
+          ) : pathname === "/welcome" ? (
+            <Landing />
+          ): isAuth && isGuest && pathname === "/save" ? (
+            <LoginForm mode="upgrade" />
+          ) : isAuth 
+          ? ( <UserAuthRouter{...props}/> 
+           ) : ( <UserNotAuthRouter/> )}
       </div>
     ) 
 };

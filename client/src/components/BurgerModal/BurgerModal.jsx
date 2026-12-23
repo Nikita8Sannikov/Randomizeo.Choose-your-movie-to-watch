@@ -33,6 +33,10 @@ if (isOpen) {
           if (rightShadow) rightShadow.classList.remove(`${styles.burgerHeader}`);
           if (downShadow) downShadow.classList.remove(`${styles.burgerHeader}`);
         }
+        
+        return () => {
+          document.body.classList.remove(styles.noScroll);
+        };  
       }, [isOpen]);
 
   return (
@@ -56,6 +60,12 @@ if (isOpen) {
         </li>
         <li onClick={() => {navigate("/watched/series"); onClose()}}>
         {t("nav.watchedSeries")}
+        </li>
+        <li onClick={() => {
+            onClose();
+            navigate("/welcome");
+            }}>
+          {t("landing.about")}
         </li>
     </ul>
 </div>

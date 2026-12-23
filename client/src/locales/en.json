@@ -39,8 +39,11 @@
       "passwordRequired": "Password is required",
       "passwordMin": "Password must be at least 6 characters",
       "wrongCredentials": "Wrong email or password",
-      "emailTaken": "A user with this email is already registered"
-    }
+      "emailTaken": "A user with this email is already registered",
+      "saveFailed": "Could not save your account. Please try again."
+    },
+    "saveAccount": "Save my collection",
+    "backToCollection": "Back to collection"
   },
   "cookies": {
     "title": "Your browser is blocking cookies. Please allow them in settings!",
@@ -100,6 +103,9 @@
   "description": "Build your movie collection and let Randomizeo pick for you.",
   "try": "Try Randomizeo",
   "noRegistration": "No sign-up needed",
-  "error": "Could not start guest mode. Please try again."
+  "error": "Could not start guest mode. Please try again.",
+  "continueGuest": "Continue as guest",
+  "continue": "Go to collection",
+  "about": "About Randomizeo"
   }
 }

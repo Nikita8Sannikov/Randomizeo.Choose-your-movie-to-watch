@@ -7,6 +7,7 @@ import { randomUUID, randomBytes } from "node:crypto";
 
 import User from "../models/User.js";
 import finalConfig from "../config/index.js";
+import { authMiddleware } from "../middleware/auth.js";
 
 const router = Router();
 const jwtSecret = finalConfig.jwtSecret;
@@ -235,5 +236,81 @@ router.get("/me", async (req, res) => {
     });
   }
 });
+
+// /api/auth/upgrade
+
+router.post("/upgrade", authRateLimiter, authMiddleware,
+  [
+    check("email").normalizeEmail().isEmail(),
+    check("password").isLength({ min: 6 }),
+    check("name").trim().isLength({ min: 2, max: 50 }).escape(),
+  ],
+  async (req, res) => {
+    try {
+      const errors = validationResult(req);
+
+      if (!errors.isEmpty()) {
+        return res.status(400).json({
+          message: "Invalid data",
+          errors: errors.array(),
+        });
+      }
+
+      const user = await User.findById(req.userId);
+
+      if (!user) {
+        return res.status(401).json({
+          message: "User not found",
+        });
+      }
+
+      if (!user.isGuest) {
+        return res.status(403).json({
+          message: "Not a guest",
+        });
+      }
+
+      const { email, password, name } = req.body;
+
+      const existingUser = await User.findOne({ email })
+        .collation({ locale: "en", strength: 2 });
+
+      if (existingUser) {
+        return res.status(409).json({
+          message: "Email already taken",
+        });
+      }
+
+      user.email = email;
+      user.password = await bcrypt.hash(password, 12);
+      user.name = name;
+      user.isGuest = false;
+
+      await user.save();
+
+      createAuthSession(res, user);
+
+      res.status(200).json({
+        _id: user.id,
+        email: user.email,
+        name: user.name,
+        isGuest: false,
+      });
+    } catch (error) {
+      if (error.code === 11000) {
+        return res.status(409).json({
+          message: "Email already taken",
+        });
+      }
+
+      console.error("Guest upgrade failed:", error);
+
+      res.status(500).json({
+        message: "Server error",
+      });
+    }
+  }
+);
+
 
 export default router;

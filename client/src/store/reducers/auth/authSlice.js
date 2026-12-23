@@ -81,6 +81,28 @@ export const register = createAsyncThunk(
     }
 )
 
+export const upgradeGuest = createAsyncThunk(
+    "auth/upgradeGuest",
+    async (data) => {
+      const response = await fetch(`${SERVER_API_URL}/api/auth/upgrade`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(data),
+      });
+  
+      if (!response.ok) {
+        throw new Error(
+          response.status === 409 ? "EMAIL_TAKEN" : "SAVE_FAILED"
+        );
+      }
+  
+      return response.json();
+    }
+  );
+
 export const remind = createAsyncThunk(
     "auth/remind",
     async () => {
@@ -160,6 +182,15 @@ const authSlice = createSlice({
                 state.status = 'failed'
                 state.error = action.error.message || "failed"
             })
+            .addCase(upgradeGuest.fulfilled, (state, action) => {
+                state.user = action.payload;
+                state.isAuth = true;
+                state.status = "succeeded";
+                state.error = null;
+              })
+              .addCase(upgradeGuest.rejected, (state, action) => {
+                state.error = action.error.message;
+              })
             .addCase(remind.pending, (state) => {
                 state.status = "loading"
                 state.error = null

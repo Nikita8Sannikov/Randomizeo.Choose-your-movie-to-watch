@@ -5,17 +5,19 @@ import { useTranslation } from "react-i18next";
 import InputField from '../AuthInput/AuthInput'
 import Button from '../../Button';
 import LanguageSwitcher from '../../LanguageSwitcher/LanguageSwitcher';
-import { signIn, register } from "../../../store/reducers/auth/authSlice";
+import { Link } from "react-router-dom";
+import { signIn, register, upgradeGuest } from "../../../store/reducers/auth/authSlice";
 
 import styles from "./LoginForm.module.css"
 
-const LoginForm = () => {
+const LoginForm = ({ mode = "default" }) => {
+  const isUpgrade = mode === "upgrade";
   const { t } = useTranslation();
   const dispatch = useDispatch();
     const [formData, setFormData] = useState({ name: "", email: "", password: "" });
     const [formErrors, setFormErrors] = useState({ name: "", email: "", password: ""})
     const [loading, setLoading] = useState(false)
-    const [isRegistering, setIsRegistering] = useState(false)
+    const [isRegistering, setIsRegistering] = useState(isUpgrade)
     const [showPassword, setShowPassword] = useState(false);
 
     const handleTogglePasswordVisibility = () => {
@@ -115,19 +117,39 @@ const LoginForm = () => {
             return;
           }
           try {
-         await dispatch(
-            register({
-              email: formData.email,
-              password: formData.password,
-              name: formData.name
-            })).unwrap();
+        //  await dispatch(
+        //     register({
+        //       email: formData.email,
+        //       password: formData.password,
+        //       name: formData.name
+        //     })).unwrap();
+
+        const data = {
+          email: formData.email,
+          password: formData.password,
+          name: formData.name,
+        };
+        
+        await dispatch(
+          isUpgrade ? upgradeGuest(data) : register(data)
+        ).unwrap();
 
             // setIsRegistering(false);
             // setFormData({ email: formData.email, password: formData.password, name: "" });
             // setFormErrors({});
           } catch (error) {
-            console.error("Ошибка регистрации:", error);
-            setFormErrors({ name: "", email: t("auth.errors.emailTaken"), password: ""});
+            console.error("Registration failed:", error);
+
+            setFormErrors({
+              email:
+                error.message === "EMAIL_TAKEN" || !isUpgrade
+                  ? t("auth.errors.emailTaken")
+                  : "",
+              general:
+                isUpgrade && error.message !== "EMAIL_TAKEN"
+                  ? t("auth.errors.saveFailed")
+                  : "",
+            });
           }finally {
             setLoading(false);
           }
@@ -139,7 +161,12 @@ const LoginForm = () => {
       <form className={styles.loginForm} onSubmit={handleSubmit} >
         <LanguageSwitcher className={styles.langSwitcher} />
         <h2 className={styles.formTitle}>
-        {isRegistering ? t("auth.registerTitle") : t("auth.loginTitle")}
+        {/* {isRegistering ? t("auth.registerTitle") : t("auth.loginTitle")} */}
+        {isUpgrade
+          ? t("auth.saveAccount")
+          : isRegistering
+            ? t("auth.registerTitle")
+            : t("auth.loginTitle")}
         </h2>
         <div className={styles.cardContent}>
           {isRegistering && (
@@ -187,29 +214,41 @@ const LoginForm = () => {
           </span>
         </div>
         </div>
+        {formErrors.general && (
+        <p role="alert">{formErrors.general}
+        </p>
+        )}
         <div className={styles.inputAction}>
           <Button className={styles.loginButton} type="submit" disabled={loading}
            > 
              {loading ? t("auth.loading") : isRegistering ? t("auth.submitRegister") : t("auth.submitLogin")}
           </Button>
           </div>
-        <div className={styles.toggleAction}>
-          {isRegistering ? (
-            <p>
-              {t("auth.haveAccount")}{" "}
-              <span onClick={() => setIsRegistering(false)}>
-                {t("auth.signInLink")}
-              </span>
-            </p>
-          ) : (
-            <p>
-              {t("auth.noAccount")}{" "}
-              <span  onClick={() => setIsRegistering(true)}>
-                {t("auth.signUpLink")}
-              </span>
-            </p>
-          )}
-        </div>
+        {!isUpgrade && (  
+          <div className={styles.toggleAction}>
+            {isRegistering ? (
+              <p>
+                {t("auth.haveAccount")}{" "}
+                <span onClick={() => setIsRegistering(false)}>
+                  {t("auth.signInLink")}
+                </span>
+              </p>
+            ) : (
+              <p>
+                {t("auth.noAccount")}{" "}
+                <span  onClick={() => setIsRegistering(true)}>
+                  {t("auth.signUpLink")}
+                </span>
+              </p>
+            )}
+          </div>
+        )}
+
+        {isUpgrade && (
+          <div className={styles.toggleAction}>
+            <Link to="/">{t("auth.backToCollection")}</Link>
+          </div>
+        )}
       </form>
     </div>
   )
