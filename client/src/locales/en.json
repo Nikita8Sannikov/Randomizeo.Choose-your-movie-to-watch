@@ -70,7 +70,11 @@
     "picking": "Picking your movie...",
     "today": "Today we watch this masterpiece:",
     "emptyAlert": "Add at least 1 movie..",
-    "details": "Details"
+    "details": "Details",
+    "emptyMoviesTitle": "Your collection starts here",
+    "emptySeriesTitle": "Start with your first series",
+    "emptyDescription": "Find a movie or series above and add it to your collection. Then let Randomizeo choose what to watch!",
+    "loadError": "Could not load your collection"
   },
   "card": {
     "noShortDescription": "Description via the button below ↓",
