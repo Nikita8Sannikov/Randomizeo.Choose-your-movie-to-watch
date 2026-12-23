@@ -10,6 +10,7 @@
 .outputSection>h3{
     font-size: 90px;
     color: white;
+    text-align: center;
 }
 .output{
   display: flex;
@@ -111,10 +112,5 @@
 @media(max-width: 465px){
   .outputSection>h3{
     font-size: 30px;
-}
-}
-@media(max-width: 393px){
-  .outputSection>h3{
-    text-align: center;
 }
 }
