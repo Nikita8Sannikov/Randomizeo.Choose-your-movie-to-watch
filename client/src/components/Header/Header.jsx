@@ -33,7 +33,8 @@ const Header = () => {
   )
 
   const handleSearchIconClick = () => {
-    if (window.innerWidth <= 768) {
+    // if (window.innerWidth <= 768) {
+      if (window.innerWidth <= 1300) {
       setSearchShow((prev) => !prev);
     }
   };

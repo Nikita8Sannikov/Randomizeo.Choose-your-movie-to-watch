@@ -10,6 +10,7 @@
 .logoSection{
     display: flex;
     align-items: center;
+    flex-shrink: 0;
 }
 .logo{
     display: flex;
@@ -27,6 +28,9 @@
 .searchArea{
     position: relative;
     display: flex;
+    align-items: center;
+    flex: 0 1 auto;
+    min-width: 0;
 }
 .searchArea>input{
     font-size: 20px;
@@ -39,6 +43,8 @@
     outline: none;
     border: 1px solid white;
     caret-color: white;
+    flex-shrink: 1;
+    min-width: 0;
 }
 .searchIcon{
     position: absolute;
@@ -85,6 +91,7 @@
     align-items: center;
     color: white;
     margin-left: 40px;
+    flex-shrink: 0;
 }
 .userName{
     margin-right: 24px;
@@ -436,7 +443,8 @@
     width: 350px;
 }
 
-@media(min-width: 769px){
+/* @media(min-width: 769px){ */
+@media (min-width: 1301px) {
     .searchAreaMobile>input{
       display: none;
       /* visibility: hidden; */
@@ -450,17 +458,17 @@
     }
 }
 
-@media (min-width: 1201px) and (max-width: 1254px) {
+/* @media (min-width: 1201px) and (max-width: 1254px) {
     .searchArea > input {
       width: 200px;
     }
-  }
-
+  } */
+/* 
 @media (min-width: 1001px) and (max-width: 1050px) {
     .searchArea > input {
       width: 140px;
     }
-  }  
+  }   */
 
 @media (min-width: 769px) and (max-width: 1000px) {
     .userName {
@@ -478,4 +486,22 @@
     .guestSection {
       display: none;
     }
-  }    
+  }
+@media (min-width: 769px) {
+    .header {
+      column-gap: 12px;
+    }
+  }
+@media (min-width: 769px) and (max-width: 1300px) {
+    .searchArea > input {
+      display: none;
+    }
+  
+    .searchIcon {
+      position: static;
+      transform: none;
+      background: transparent;
+      flex-shrink: 0;
+      padding: 8px;
+    }
+  }        
